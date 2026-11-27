@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ko" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>unoq-steamos: 아두이노 UNO Q 4GB용 SteamOS 설치 킷</title>
+<meta name="description" content="Debian을 지우지 않고 아두이노 UNO Q 4GB에서 SteamOS를 직접 부팅해 Steam 게임을 돌리는 셸 스크립트와 측정 기록.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="unoq-steamos: 아두이노 UNO Q 4GB용 SteamOS 설치 킷">
+<meta property="og:description" content="Debian은 그대로 두고 SteamOS를 직접 부팅하는 스크립트와 측정 기록.">
+<meta property="og:image" content="https://lter582.github.io/unoq-steamos/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<link rel="canonical" href="https://lter582.github.io/unoq-steamos/">
+<meta property="og:url" content="https://lter582.github.io/unoq-steamos/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Hangul: only the characters this page uses (tools/subset-font.mjs rebuilds this link) -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500&amp;display=swap&amp;text=%C2%B7%C3%97%E2%80%A6%EA%B0%80%EA%B0%81%EA%B0%84%EA%B0%92%EA%B0%99%EA%B0%9C%EA%B1%B0%EA%B1%B4%EA%B2%80%EA%B2%8C%EA%B2%B0%EA%B2%BD%EA%B3%84%EA%B3%A0%EA%B3%B3%EA%B3%B5%EA%B3%BC%EA%B5%AC%EA%B7%B8%EA%B8%88%EA%B8%B0%EA%B9%80%EA%B9%8A%EA%B9%8C%EB%80%8C%EB%81%94%EB%81%9D%EB%82%98%EB%82%B4%EB%83%85%EB%84%88%EB%84%90%EB%84%A3%EB%85%B8%EB%86%93%EB%89%B4%EB%8A%94%EB%8A%A5%EB%8B%88%EB%8B%A4%EB%8B%A8%EB%8C%80%EB%8D%94%EB%8D%98%EB%8D%AE%EB%8D%B8%EB%8F%84%EB%8F%8C%EB%8F%99%EB%90%98%EB%91%90%EB%91%A1%EB%92%A4%EB%93%88%EB%93%9C%EB%93%A4%EB%93%B1%EB%94%94%EB%95%8C%EB%96%A8%EB%98%90%EB%9B%B0%EB%9D%84%EB%9D%BC%EB%9E%98%EB%A0%88%EB%A0%A4%EB%A0%A5%EB%A0%B9%EB%A1%9C%EB%A1%9D%EB%A3%8C%EB%A3%A8%EB%A5%B8%EB%A5%BC%EB%A6%85%EB%A6%AC%EB%A6%B4%EB%A6%BD%EB%A7%88%EB%A7%89%EB%A7%8C%EB%A9%88%EB%A9%94%EB%A9%B4%EB%AA%85%EB%AA%A8%EB%AA%A9%EB%AC%B4%EB%AC%B6%EB%AC%B8%EB%AC%BB%EB%AE%AC%EB%AF%B8%EB%B0%80%EB%B0%94%EB%B0%9B%EB%B0%A9%EB%B2%88%EB%B2%95%EB%B3%80%EB%B3%B4%EB%B3%B5%EB%B3%B8%EB%B6%80%EB%B6%99%EB%B7%B0%EB%B9%84%EB%B9%8C%EB%BF%90%EC%82%AC%EC%83%81%EC%83%89%EC%83%9D%EC%84%9C%EC%84%A4%EC%84%B1%EC%84%B8%EC%85%98%EC%85%B0%EC%85%B8%EC%86%8C%EC%88%98%EC%88%9C%EC%88%A8%EC%8A%A4%EC%8A%B5%EC%8B%9C%EC%8B%9D%EC%8B%A0%EC%8B%A4%EC%93%B0%EC%94%81%EC%94%A9%EC%95%84%EC%95%88%EC%95%8A%EC%95%8C%EC%95%95%EC%95%98%EC%96%B4%EC%96%B8%EC%97%86%EC%97%88%EC%97%90%EC%97%94%EC%97%AC%EC%97%AD%EC%97%B4%EC%98%81%EC%98%A4%EC%98%A8%EC%98%AC%EC%98%B5%EC%99%80%EC%99%84%EC%9A%94%EC%9A%A9%EC%9A%B0%EC%9A%B4%EC%9B%80%EC%9B%81%EC%9B%8C%EC%9B%90%EC%9B%A8%EC%9C%84%EC%9C%A0%EC%9C%BC%EC%9D%80%EC%9D%84%EC%9D%8C%EC%9D%98%EC%9D%B4%EC%9D%B8%EC%9D%BC%EC%9D%BD%EC%9E%84%EC%9E%85%EC%9E%88%EC%9E%90%EC%9E%91%EC%9E%A1%EC%9E%A5%EC%9E%AC%EC%A0%80%EC%A0%81%EC%A0%84%EC%A0%91%EC%A0%95%EC%A0%9C%EC%A0%9D%EC%A1%B0%EC%A3%BC%EC%A4%80%EC%A4%84%EC%A4%8D%EC%A4%91%EC%A7%80%EC%A7%81%EC%A7%84%EC%A7%88%EC%A7%91%EC%A7%9C%EC%B0%BE%EC%B1%84%EC%B2%98%EC%B2%AB%EC%B2%B4%EC%B4%88%EC%B6%94%EC%B6%95%EC%B6%9C%EC%B8%A1%EC%B8%B5%EC%B9%98%EC%B9%9C%EC%B9%A9%EC%B9%B4%EC%BB%A4%EC%BB%A8%EC%BC%9C%EC%BC%AC%EC%BD%94%ED%81%AC%ED%81%B4%ED%82%B7%ED%83%9C%ED%84%B0%ED%85%8C%ED%85%8D%ED%88%B4%ED%8A%B8%ED%8B%B0%ED%8C%85%ED%8C%8C%ED%8C%A8%ED%8E%8C%ED%8F%AC%ED%8F%B4%ED%91%9C%ED%94%84%ED%94%8C%ED%95%84%ED%95%98%ED%95%9C%ED%95%A9%ED%95%AD%ED%95%B4%ED%96%88%ED%96%89%ED%97%98%ED%98%94%ED%98%95%ED%98%B8%ED%99%88%ED%99%94%ED%99%95%ED%99%98%ED%99%9C" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<!-- start.mjs css (cool-grey-cobalt, instrument, sharp). Hangul: Noto Sans KR follows each Latin face in the stack -->
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
+  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
+  --font-display: "Instrument Sans", "Noto Sans KR", system-ui, sans-serif;
+  --font-text: "Instrument Sans", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: "DM Mono", "Noto Sans KR", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.028em;
+  --display-tracking-xl: -0.036em;
+  --display-stretch: 96%;
+  --ly-scale: 1.04;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/code/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<!-- page CSS: inside the visuals only (the hero's pieces, the app-frame recipe) and one --p-h per card group -->
+<style>
+  .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+  @media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+  /* the window runs --ly-cut past the frame's right edge: its rows keep that room, so the cut falls after the status chips */
+  @media (max-width: 1023px) { .hero__art > .ly-piece--main .ui-win__cols, .hero__art > .ly-piece--main .ui-win__row { padding-right: var(--ly-cut-room); } }
+  .hero__art > .ly-piece--note .ui-notify { width: 100%; }
+  .native-facts { margin: var(--s-7) 0 0; row-gap: var(--s-4); }
+  .native-facts dd { margin: var(--s-1) 0 0; }
+  #how .panel { --p-h: 336px; }
+  @media (min-width: 1024px) { #how .panel { --p-h: clamp(240px, 100svh - 520px, 336px); } }
+  @media (min-width: 1024px) and (max-width: 1279px) { #install .frame--split { --ratio: 100%; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #how .panel { --p-h: max(336px, 100svh - 530px); } }
+  @media (max-width: 639px) { #how .panel { --p-h: 150px; } }
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app .ui-term__cwd { display: none; }   /* a phone shows the whole command after the prompt sign */
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+</style>
+</head>
+<body>
+<!-- type: software (developer tool: a kit of shell scripts for one board)
+     deal: hero collage, nav nav-mega (nav-cards dealt first: no photographs, dealt again), close close-type,
+     footer footer-columns, rhythm space, buttons arrow, mark ring, ground sand, palette cool-grey-cobalt,
+     type instrument (+ Noto Sans KR for Hangul), radius sharp
+     effect: grain-gradient in the hero frame; card grounds: none fit (slot dropped, lit ground plain)
+     moments: letters-assemble (#native, the statement), iris-opens (#results, on the inverse ground) -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">본문으로 건너뛰기</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>unoq-steamos</a>
+    <nav class="nav__links" aria-label="주 메뉴">
+      <div class="nav__item">
+        <a class="nav__link" href="#kit">킷 <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">킷</p>
+              <a href="#kit">스크립트 폴더<span>툴체인부터 직접 부팅까지</span></a>
+              <a href="#native">직접 부팅<span>SteamOS가 PID 1</span></a>
+              <a href="#how">막혔던 4곳<span>CPU, GPU, 화면, 소리</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">기록</p>
+              <a href="#results">측정 결과<span>같은 장면, 4가지 설정</span></a>
+              <a href="#faq">질문<span>Debian, 2GB 모델, 이미지</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="https://github.com/lter582/unoq-steamos/releases/tag/v1.1.0">
+              <div class="panel">
+                <div class="stage"><div class="at-rise fit" style="--fit-max:240px;--ax:max(16px, 50% - 120px);--ay:24px;--ay-sm:16px">
+                  <div class="ui ui-notify" data-ui="notify">
+                    <ul class="ui-notify__list">
+                      <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">v1.1.0</span><span class="ui-note__body">스크립트 34개, 폴더 6개</span></span></li>
+                    </ul>
+                  </div>
+                </div></div>
+              </div>
+              <span class="t-card">릴리스 v1.1.0</span>
+              <span class="t-small muted">압축 파일과 변경 내용</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#how">구조</a></div>
+      <div class="nav__item"><a class="nav__link" href="#results">결과</a></div>
+      <div class="nav__item"><a class="nav__link" href="#install">설치</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://github.com/lter582/unoq-steamos/releases/latest">킷 받기</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="메뉴">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">아두이노 UNO&nbsp;Q 4GB용 SteamOS 설치 킷</h1>
+        <p class="hero__lead">Debian은 그대로 두고 SteamOS 이미지를 파일로 올려 직접 부팅합니다. 화면, 소리, 게임 실행 설정까지 스크립트로 적용하고, 부팅이 3번 실패하면 Debian으로 돌아옵니다.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="https://github.com/lter582/unoq-steamos/releases/latest">킷 받기<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#install">설치 순서 보기</a></div>
+      </div>
+      <div class="hero__art span-6 start-7" data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label="06-native 폴더의 스크립트 8개 목록과, 부팅 확인 결과 카드">
+        <div class="ly-piece ly-piece--main" aria-hidden="true">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="대기" data-work="실행 중" data-done="완료">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>06-native <i>/</i> <b>스크립트</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">검색</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m4 5 3 3-3 3M8.5 11.5h4"/></svg>전체<em>16</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/></svg>sudo<em>10</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>사용자<em>6</em></span>
+                <span class="ui-win__label">묶음</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>부팅</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>화면</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>소리</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>하는 일</span><span>스크립트</span><span>실행</span><span></span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">MO</span><span class="ui-win__who">모드 전환</span><span class="ui-win__sub">native_mode</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">BC</span><span class="ui-win__who">부팅 카운터</span><span class="ui-win__sub">native_bootcount</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">PR</span><span class="ui-win__who">부팅 항목</span><span class="ui-win__sub">native_prepare</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">SD</span><span class="ui-win__who">기본 부팅</span><span class="ui-win__sub">steamos_default</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">IR</span><span class="ui-win__who">initramfs</span><span class="ui-win__sub">make_initrd</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">DX</span><span class="ui-win__who">DXVK 설치</span><span class="ui-win__sub">dxvk_setup</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">AU</span><span class="ui-win__who">HDMI 소리</span><span class="ui-win__sub">native_audio</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">UI</span><span class="ui-win__who">세션 설치</span><span class="ui-win__sub">user_install</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note" aria-hidden="true">
+          <div class="ui ui-notify" data-ui="notify" data-ly-steps="700">
+            <ul class="ui-notify__list">
+              <li class="ui-note" data-step><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">SteamOS 0.6.0 부팅<time>정상</time></span><span class="ui-note__body">unoq-boot-ok, 부팅 90초 뒤 확인</span></span></li>
+              <li class="ui-note" data-step><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">gamescope DRM<time>정상</time></span><span class="ui-note__body">DP-1, 1280×720@60</span></span></li>
+              <li class="ui-note" data-step><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">부팅 카운터 +3<time>다시 채움</time></span><span class="ui-note__body">3번 실패하면 Debian으로</span></span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="kit" aria-labelledby="kit-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="kit-h" class="span-5">설치 순서대로 실행하는 스크립트 18개</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Debian에서 툴체인, 커널 모듈, LSE-Emu를 빌드하고 SteamOS 이미지를 조립한 뒤, SteamOS 안에서 화면과 소리, 부팅 기본값을 정합니다. 스크립트 첫 줄마다 하는 일과 sudo 필요 여부를 적었습니다.</p>
+          <a class="link" href="https://github.com/lter582/unoq-steamos/tree/main/unoq-kit">킷 폴더 열기</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="설치 순서대로 놓은 스크립트 18개 목록과, native_mode.sh boot-game 실행 결과가 나온 터미널" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="대기" data-work="진행" data-done="완료">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>unoq-kit <i>/</i> <b>설치 순서</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">검색</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m4 5 3 3-3 3M8.5 11.5h4"/></svg>단계<em>18</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/></svg>sudo<em>7</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>사용자<em>11</em></span>
+                <span class="ui-win__label">폴더</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>toolchain</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>kmod</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>lse-emu</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>steamos-image</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>perf</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>native</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>스크립트</span><span>폴더, 하는 일</span><span>실행</span><span></span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">01</span><span class="ui-win__who">toolchain_prep</span><span class="ui-win__sub">01-toolchain · 빌드 도구를 홈에</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">02</span><span class="ui-win__who">kernel_src_fetch</span><span class="ui-win__sub">02-kmod · 보드 커널 소스 받기</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">03</span><span class="ui-win__who">build_kmods</span><span class="ui-win__sub">02-kmod · binfmt_misc, ntsync 모듈</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">04</span><span class="ui-win__who">lse_build_test</span><span class="ui-win__sub">03-lse-emu · LSE-Emu 수정본 빌드</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">05</span><span class="ui-win__who">lse_build_auto</span><span class="ui-win__sub">03-lse-emu · 자동 활성 변형 빌드</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">06</span><span class="ui-win__who">unoq_steamos_prep</span><span class="ui-win__sub">04-steamos-image · 이미지 받기와 조립</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">07</span><span class="ui-win__who">make_initrd</span><span class="ui-win__sub">06-native · SteamOS용 initramfs</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">08</span><span class="ui-win__who">steam_home_prepare</span><span class="ui-win__sub">06-native · SteamOS 홈과 Steam 클라이언트</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">09</span><span class="ui-win__who">native_prepare</span><span class="ui-win__sub">06-native · 쓰기 층, 시험용 부팅 항목</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">10</span><span class="ui-win__who">steamos_once</span><span class="ui-win__sub">06-native · 다음 부팅만 SteamOS</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">11</span><span class="ui-win__who">native_fix</span><span class="ui-win__sub">06-native · 서비스 정리, 시간대, adb</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">12</span><span class="ui-win__who">native_display</span><span class="ui-win__sub">06-native · Xorg, noVNC, Steam 세션</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">13</span><span class="ui-win__who">steamos_default</span><span class="ui-win__sub">06-native · 기본 부팅을 SteamOS로</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">14</span><span class="ui-win__who">user_install</span><span class="ui-win__sub">06-native · 세션 스크립트와 서비스</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">15</span><span class="ui-win__who">native_audio</span><span class="ui-win__sub">06-native · HDMI 소리</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">16</span><span class="ui-win__who">steam_game_lse</span><span class="ui-win__sub">06-native · 게임 컨테이너 LSE-Emu</span><span class="ui-win__st is-done" data-st>사용자</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">17</span><span class="ui-win__who">native_mode</span><span class="ui-win__sub">06-native · game 모드 부팅 기본값</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">18</span><span class="ui-win__who">native_bootcount</span><span class="ui-win__sub">06-native · 부팅 카운터 복구</span><span class="ui-win__st" data-st>sudo</span><span class="ui-win__age"></span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-term" data-ui="terminal-run">
+            <div class="ui-term__head">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-term__title">/mnt/homepart/unoq-steam/native-kit</span>
+              <span class="ui-meta">sh</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-chip ui-chip--plain ui-term__branch"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="5.5" r="1.5"/><path d="M5 5v6M11 7c0 2.6-6 1.8-6 4"/></svg>main</span>
+            </div>
+            <div class="ui-term__screen" data-term-screen>
+              <div class="ui-term__track" data-term-track>
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">…/<span class="ui-term__up">unoq-steam/</span>native-kit</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>sudo sh native_mode.sh boot-game</span></div>
+                <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>3/3 단계</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">unoq-boot-ok</span><span class="ui-term__n">Xorg 또는 gamescope</span><span class="ui-term__t">수정</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">unoq-display-mode</span><span class="ui-term__n">모니터 있으면 game</span><span class="ui-term__t">설치</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">unoq-xorg, x11vnc, novnc</span><span class="ui-term__n">부팅 자동 시작</span><span class="ui-term__t">끔</span></div>
+                <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">부팅 기본</span><span class="ui-term__val">game</span><span class="ui-term__dim">(모니터 없으면 desktop)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">되돌리기</span><span class="ui-term__val">boot-desktop</span><span class="ui-term__dim">(같은 스크립트)</span></div>
+                <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>끝</b><span class="ui-term__dim">재부팅해서 확인</span></div>
+                <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">…/<span class="ui-term__up">unoq-steam/</span>native-kit</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="native" data-moment="letters-assemble" data-moment-opts='{"spread": 1}' aria-labelledby="native-h">
+    <div class="wrap">
+      <h2 id="native-h" class="mo-la__type">SteamOS가 PID 1로 부팅</h2>
+      <p class="t-lead measure">Debian 위 컨테이너가 아니라 보드가 SteamOS로 직접 부팅합니다. Debian 파티션은 펌웨어와 커널 모듈만 빌려줍니다.</p>
+      <dl class="grid native-facts">
+        <div class="span-3"><dt class="t-label muted">운영체제</dt><dd class="t-lead">SteamOS 0.6.0</dd></div>
+        <div class="span-3"><dt class="t-label muted">PID 1</dt><dd class="t-lead">systemd 257</dd></div>
+        <div class="span-3"><dt class="t-label muted">커널</dt><dd class="t-lead">QRB2210용 6.16.7</dd></div>
+        <div class="span-3"><dt class="t-label muted">루트</dt><dd class="t-lead">이미지 + overlay</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section g2" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="how-h">SteamOS를 막던 4곳과 고친 방법. <span class="muted">CPU, GPU, 화면, 소리.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Steam의 LSE 명령을 대신 실행</h3>
+            <p>Steam 클라이언트에는 LSE 명령이 19,612개 있습니다. A53에서 멈추는 이 명령을 수정한 LSE-Emu가 대신 실행합니다.</p>
+            <div class="panel">
+                <div class="stage stage--fade-b"><div class="at-corner fit" style="--ax:24px;--ay:28px;--fit-max:456px">
+                  <div class="ui ui-panel ui-win ui-win--compact" data-ui="window" data-ui-opts='{"compact":true}' data-open="에뮬레이션" data-work="확인 중" data-done="정상 실행">
+                    <div class="ui-win__bar">
+                      <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="ui-win__crumb">objdump <i>/</i> <b>LSE</b></span>
+                      <span class="ui-spacer"></span>
+                      <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">검색</span></span>
+                    </div>
+                    <div class="ui-win__body">
+                      <nav class="ui-win__side" aria-hidden="true">
+                        <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>파일<em>4</em></span>
+                        <span class="ui-win__label">묶음</span>
+                        <span class="ui-win__nav"><span class="ui-win__hash">#</span>Steam</span>
+                        <span class="ui-win__nav"><span class="ui-win__hash">#</span>Mesa 27</span>
+                      </nav>
+                      <div class="ui-win__main">
+                        <ul class="ui-win__rows">
+                          <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SC</span><span class="ui-win__who">steamclient.so</span><span class="ui-win__sub">Steam · 5,891개</span><span class="ui-win__st is-done" data-st>정상 실행</span><span class="ui-win__age"></span></li>
+                          <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">SU</span><span class="ui-win__who">steamui.so</span><span class="ui-win__sub">Steam · 4,476개</span><span class="ui-win__st is-done" data-st>정상 실행</span><span class="ui-win__age"></span></li>
+                          <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GA</span><span class="ui-win__who">libgallium</span><span class="ui-win__sub">Mesa 27 · 3,799개</span><span class="ui-win__st is-done" data-st>정상 실행</span><span class="ui-win__age"></span></li>
+                          <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">WH</span><span class="ui-win__who">steamwebhelper</span><span class="ui-win__sub">Steam · 1,715개</span><span class="ui-win__st is-done" data-st>정상 실행</span><span class="ui-win__age"></span></li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>DXVK가 찾는 기능 4개를 채움</h3>
+            <p>Adreno 702에는 DXVK가 요구하는 기능 4개가 없습니다. D3D9 게임은 이 기능을 쓰지 않아 있다고만 알립니다.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px">
+                <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                  <div class="ui-head">
+                    <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                    <div class="ui-title">unoq_fake_features</div>
+                    <span class="ui-spacer"></span>
+                    <div class="ui-meta" data-tg-count>4개 켬</div>
+                  </div>
+                  <ul class="ui-toggles__list">
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">depthBiasClamp</span><span class="ui-tg__sub">깊이 바이어스 제한</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="depthBiasClamp"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">geometryShader</span><span class="ui-tg__sub">지오메트리 셰이더</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="geometryShader"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">multiViewport</span><span class="ui-tg__sub">다중 뷰포트</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="multiViewport"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">textureCompressionBC</span><span class="ui-tg__sub">BC 텍스처 압축</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="textureCompressionBC"><i></i></button></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>gamescope가 1280×720으로 직접 구동</h3>
+          <p>Xorg 경로가 게임 메인 스레드를 65ms씩 붙잡았습니다. 부팅 때 EDID를 덮어쓰고 Xorg 없이 화면을 띄웁니다.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 150px)">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">EDID 덮어쓰기<time>부팅</time></span><span class="ui-note__body">DP-1, 1280×720@60 기본 모드</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">gamescope DRM 시작<time>부팅</time></span><span class="ui-note__body">-O DP-1, libseat noop</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">커서 숨김<time>1.5초</time></span><span class="ui-note__body">멈추면 합성 없는 출력으로</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>SteamOS에서 HDMI 소리 켜기</h3>
+          <p>SteamOS에는 이 칩의 ALSA UCM이 없어 출력이 가짜 장치뿐이었습니다. Arduino UCM 사본으로 소리를 냅니다.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:24px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5h2.5L9 3.5v9l-3.5-3H3z"/><path d="M11.5 6a3 3 0 0 1 0 4"/></svg>
+                  <div class="ui-title">native_audio.sh</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>2개 켬</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Arduino UCM 사본</span><span class="ui-tg__sub">ALSA_CONFIG_UCM2</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Arduino UCM 사본"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">microphone-tracker</span><span class="ui-tg__sub">WirePlumber가 멈추던 원인</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="microphone-tracker"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">HDMI 출력</span><span class="ui-tg__sub">MultiMedia4, hw:0,3</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="HDMI 출력"><i></i></button></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="results" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="results-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="results-h">같은 장면을 4가지 설정으로 측정. <span class="muted">NEKOPARA Extra, AUTO 재생 60초.</span></h2>
+          <p>대사가 바뀌는 순간에는 7~12 fps로 떨어집니다. 엔진의 메인 스레드 하나가 x86 번역 코드를 실행하기 때문입니다.</p>
+        </div>
+        <ul class="rows span-6 start-7">
+          <li><span class="rows__name">wined3d, Xorg 경유</span><p>처음 상태. 30 fps 구간 0%.</p><span class="rows__value">17.2 fps</span></li>
+          <li><span class="rows__name">DXVK, Xorg 경유</span><p>메인 스레드가 65ms씩 대기. 30 fps 구간 0%.</p><span class="rows__value">20.5 fps</span></li>
+          <li><span class="rows__name">DXVK, DRM, vsync 켬</span><p>무거운 구간에서 10 fps에 묶임. 30 fps 구간 37~45%.</p><span class="rows__value">22.3~24.0 fps</span></li>
+          <li><span class="rows__name">DXVK, DRM, 30 fps 상한</span><p>지금 설정. 30 fps 구간 52%, 게임 GPU 52.5%.</p><span class="rows__value">26.1 fps</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install" aria-labelledby="install-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="install-h">설치는 3단계</h2>
+          <p class="t-lead">Debian에서 이미지를 준비해 SteamOS로 한 번 부팅한 뒤, SteamOS 안에서 기본 부팅과 game 모드를 고정합니다.</p>
+          <p>시작 전에 Arduino 공식 복구 이미지와 플래시 도구를 확보하세요. sudo 명령은 사용자가 직접 비밀번호를 넣어 실행합니다.</p>
+          <a class="link" href="https://github.com/lter582/unoq-steamos#설치-순서">설치 문서 읽기</a>
+        </div>
+        <div class="frame frame--split span-6 start-7" role="img" aria-label="설치 3단계의 명령 순서">
+          <div class="stage stage--fade-br"><div class="at-rise fit to-edge" style="--fit-max:480px;--ax:max(24px, 50% - 240px);--ay:56px">
+            <div class="ui ui-panel ui-code" data-ui="code">
+              <div class="ui-code__tabs">
+                <span class="ui-code__tab is-on"><i class="ui-code__lang">SH</i>설치 순서</span>
+                <span class="ui-spacer"></span>
+                <span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>sudo 5</span>
+              </div>
+              <pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="c"># 1. Debian, 사용자</span></span>
+<span class="ui-code__ln" data-n="2"><span class="k">sh</span> <span class="f">unoq_steamos_prep.sh</span></span>
+<span class="ui-code__ln" data-n="3"><span class="k">sh</span> <span class="f">make_initrd.sh</span></span>
+<span class="ui-code__ln" data-n="4"><span class="k">sh</span> <span class="f">steam_home_prepare.sh</span></span>
+<span class="ui-code__ln" data-n="5"><span class="c"># 2. Debian, sudo</span></span>
+<span class="ui-code__ln" data-n="6"><span class="k">sudo sh</span> <span class="f">native_prepare.sh</span></span>
+<span class="ui-code__ln" data-n="7" data-note="다음 부팅만 SteamOS"><span class="k">sudo sh</span> <span class="f">steamos_once.sh</span></span>
+<span class="ui-code__ln" data-n="8"><span class="c"># 3. SteamOS 안에서, sudo</span></span>
+<span class="ui-code__ln" data-n="9"><span class="k">sudo sh</span> <span class="f">steamos_default.sh</span></span>
+<span class="ui-code__ln is-mark" data-n="10"><span class="k">sudo sh</span> <span class="f">native_mode.sh</span> boot-game</span>
+<span class="ui-code__ln" data-n="11"><span class="k">sudo sh</span> <span class="f">native_bootcount.sh</span></span></code></pre>
+              <div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>되돌리기: sudo sh steamos_default.sh debian</span></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">자주 묻는 질문</h2>
+          <a class="link" href="https://github.com/lter582/unoq-steamos#readme">README 읽기</a>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Debian은 지워지나요?</h3><p>아니요. 이미지는 파일로 올리고 Debian 루트는 그대로 둡니다.</p></div>
+          <div class="faq__item"><h3>2GB 모델에서도 되나요?</h3><p>확인하지 않았습니다. 측정은 모두 4GB 모델에서 했습니다.</p></div>
+          <div class="faq__item"><h3>다른 게임도 30 fps인가요?</h3><p>아직 모릅니다. 깊게 측정한 게임은 NEKOPARA Extra 하나입니다.</p></div>
+          <div class="faq__item"><h3>이미지는 어디서 받나요?</h3><p>Valve의 Steam Frame용 이미지를 씁니다. 저장소에는 주소를 넣지 않았습니다.</p></div>
+          <div class="faq__item"><h3>비밀번호가 들어 있나요?</h3><p>아니요. sudo 때 직접 입력합니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">SteamOS 킷 v1.1.0</h2>
+        <p>셸 스크립트 34개, 폴더 6개.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/lter582/unoq-steamos/releases/latest">킷 받기<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>unoq-steamos</a>
+          <p class="footer__lede">UNO Q SteamOS 기록</p>
+        </div>
+        <div class="span-2 footer__col"><h3>킷</h3><ul><li><a href="#kit">스크립트 폴더</a></li><li><a href="#native">직접 부팅</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>구조</h3><ul><li><a href="#how">막혔던 4곳</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>결과</h3><ul><li><a href="#results">측정 결과</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>설치</h3><ul><li><a href="#install">설치 순서</a></li><li><a href="#faq">질문</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 unoq-steamos, 비공식 개인 프로젝트</span>
+        <div class="socials"></div>
+        <span class="t-small">Arduino, Steam 등은 각 소유자의 상표입니다.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

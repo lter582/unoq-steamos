@@ -1,0 +1,131 @@
+--- /home/arduino/unoq-steam/kmod/binfmt_misc/binfmt_misc.orig.c	2026-11-19 06:01:07.402561897 +0000
++++ /home/arduino/unoq-steam/kmod/binfmt_misc/binfmt_misc.c	2026-11-19 06:01:07.523333777 +0000
+@@ -29,6 +29,28 @@
+ #include <linux/uaccess.h>
+ 
+ #include "internal.h"
++#include <linux/sysctl.h>
++
++/*
++ * UNO Q out-of-tree build for 6.16.7-g0dd6551ae96b (built with
++ * CONFIG_BINFMT_MISC unset): the running kernel has no
++ * struct user_namespace::binfmt_misc member, no init_binfmt_misc and no
++ * /proc/sys/fs/binfmt_misc mount point.  Keep one global instance
++ * (pre-6.7 behaviour) and only allow mounts from the initial user namespace.
++ */
++struct binfmt_misc {
++	struct list_head entries;
++	rwlock_t entries_lock;
++	bool enabled;
++};
++
++static struct binfmt_misc bm_global = {
++	.entries = LIST_HEAD_INIT(bm_global.entries),
++	.entries_lock = __RW_LOCK_UNLOCKED(bm_global.entries_lock),
++	.enabled = true,
++};
++
++static struct ctl_table_header *bm_sysctl_hdr;
+ 
+ #ifdef DEBUG
+ # define USE_DEBUG 1
+@@ -180,20 +202,7 @@
+  */
+ static struct binfmt_misc *load_binfmt_misc(void)
+ {
+-	const struct user_namespace *user_ns;
+-	struct binfmt_misc *misc;
+-
+-	user_ns = current_user_ns();
+-	while (user_ns) {
+-		/* Pairs with smp_store_release() in bm_fill_super(). */
+-		misc = smp_load_acquire(&user_ns->binfmt_misc);
+-		if (misc)
+-			return misc;
+-
+-		user_ns = user_ns->parent;
+-	}
+-
+-	return &init_binfmt_misc;
++	return &bm_global;
+ }
+ 
+ /*
+@@ -640,7 +649,7 @@
+  */
+ static struct binfmt_misc *i_binfmt_misc(struct inode *inode)
+ {
+-	return inode->i_sb->s_user_ns->binfmt_misc;
++	return &bm_global;
+ }
+ 
+ /**
+@@ -996,24 +1005,10 @@
+ 	 * a userns there's no one racing us. Therefore we don't need any
+ 	 * barriers when we dereference binfmt_misc.
+ 	 */
+-	misc = user_ns->binfmt_misc;
+-	if (!misc) {
+-		/*
+-		 * If it turns out that most user namespaces actually want to
+-		 * register their own binary type handler and therefore all
+-		 * create their own separate binfmt_misc mounts we should
+-		 * consider turning this into a kmem cache.
+-		 */
+-		misc = kzalloc(sizeof(struct binfmt_misc), GFP_KERNEL);
+-		if (!misc)
+-			return -ENOMEM;
+-
+-		INIT_LIST_HEAD(&misc->entries);
+-		rwlock_init(&misc->entries_lock);
+-
+-		/* Pairs with smp_load_acquire() in load_binfmt_misc(). */
+-		smp_store_release(&user_ns->binfmt_misc, misc);
+-	}
++	/* UNO Q: single global instance, initial user namespace only */
++	if (user_ns != &init_user_ns)
++		return -EPERM;
++	misc = &bm_global;
+ 
+ 	/*
+ 	 * When the binfmt_misc superblock for this userns is shutdown
+@@ -1065,23 +1060,34 @@
+ 	.owner		= THIS_MODULE,
+ 	.name		= "binfmt_misc",
+ 	.init_fs_context = bm_init_fs_context,
+-	.fs_flags	= FS_USERNS_MOUNT,
++	.fs_flags	= 0, /* UNO Q: no unprivileged userns mounts */
+ 	.kill_sb	= kill_litter_super,
+ };
+ MODULE_ALIAS_FS("binfmt_misc");
+ 
+ static int __init init_misc_binfmt(void)
+ {
+-	int err = register_filesystem(&bm_fs_type);
+-	if (!err)
+-		insert_binfmt(&misc_format);
+-	return err;
++	int err;
++
++	bm_sysctl_hdr = register_sysctl_mount_point("fs/binfmt_misc");
++	if (!bm_sysctl_hdr)
++		pr_warn("binfmt_misc: could not register /proc/sys/fs/binfmt_misc\n");
++	err = register_filesystem(&bm_fs_type);
++	if (err) {
++		if (bm_sysctl_hdr)
++			unregister_sysctl_table(bm_sysctl_hdr);
++		return err;
++	}
++	insert_binfmt(&misc_format);
++	return 0;
+ }
+ 
+ static void __exit exit_misc_binfmt(void)
+ {
+ 	unregister_binfmt(&misc_format);
+ 	unregister_filesystem(&bm_fs_type);
++	if (bm_sysctl_hdr)
++		unregister_sysctl_table(bm_sysctl_hdr);
+ }
+ 
+ core_initcall(init_misc_binfmt);

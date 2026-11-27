@@ -1,0 +1,10 @@
+# taste-skill build state, headless Chrome profiles and screenshots (site/share.jpg is kept)
+site/.taste-skill/
+site/shots/
+# local leftovers
+*.bak
+*.bak-*
+*.orig.tmp
+__pycache__/
+.DS_Store
+Thumbs.db

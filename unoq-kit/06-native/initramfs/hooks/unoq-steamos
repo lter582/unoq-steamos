@@ -1,0 +1,10 @@
+#!/bin/sh
+# initramfs 에 SteamOS 루트 조립에 필요한 모듈/도구를 넣는다 (unoq-steamos local-bottom 스크립트용)
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+. /usr/share/initramfs-tools/hook-functions
+manual_add_modules btrfs overlay loop
+# busybox 에 losetup 이 있지만, 만일을 위해 util-linux 판도 함께 (이름 충돌 없게 다른 경로)
+[ -x /usr/sbin/losetup ] && copy_exec /usr/sbin/losetup /sbin/losetup.util-linux
+exit 0

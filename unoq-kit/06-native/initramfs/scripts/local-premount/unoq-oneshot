@@ -1,0 +1,36 @@
+#!/bin/sh
+# unoq.steamos=1 로 부팅했을 때, 루트를 마운트하기 "전에" ESP 의 loader.conf 를 Debian 기본값으로 되돌린다.
+# 이 보드는 EFI 변수 쓰기(한 번만 부팅 기능)가 막혀 있어서 이렇게 구현한다.
+# -> 이후 SteamOS 가 성공하든 실패하든, 다음 부팅·전원 재투입은 Debian.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+grep -qw "unoq.steamos=1" /proc/cmdline || exit 0
+
+ESPUUID=9F56-533D
+for x in $(cat /proc/cmdline); do
+  case "$x" in unoq.espuuid=*) ESPUUID=${x#unoq.espuuid=} ;; esac
+done
+mkdir -p /run/initramfs /run/unoq/esp
+log() { echo "unoq-oneshot: $*" >> /run/initramfs/unoq-steamos.log; echo "unoq-oneshot: $*" > /dev/kmsg 2>/dev/null; }
+
+DEV=/dev/disk/by-uuid/$ESPUUID
+i=0; while [ ! -b "$DEV" ] && [ $i -lt 20 ]; do sleep 1; i=$((i+1)); done
+[ -b "$DEV" ] || { log "ESP 장치 없음 - 기본값 복원 못 함"; exit 0; }
+if mount -t vfat -o rw "$DEV" /run/unoq/esp; then
+  B=/run/unoq/esp/loader/loader.conf.unoq-debian
+  if [ -f "$B" ]; then
+    if cp "$B" /run/unoq/esp/loader/loader.conf; then
+      sync; rm -f "$B"; sync
+      log "loader.conf 를 Debian 기본값으로 되돌림 (한 번만 부팅)"
+    else
+      log "loader.conf 복원 실패"
+    fi
+  else
+    log "백업 없음 - loader.conf 그대로"
+  fi
+  umount /run/unoq/esp
+else
+  log "ESP 마운트 실패 - 기본값 복원 못 함"
+fi
+exit 0

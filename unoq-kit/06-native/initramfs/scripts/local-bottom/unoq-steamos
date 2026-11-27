@@ -1,0 +1,69 @@
+#!/bin/sh
+# UNO Q: 커널 인자에 unoq.steamos=1 이 있을 때만 동작.
+# SteamOS 이미지(읽기 전용 btrfs) + overlay(쓰기 층, home 파티션) 로 새 루트를 만들고,
+# Debian 커널 모듈/펌웨어/Steam 홈을 연결한 뒤 ${rootmnt} 를 그 루트로 바꿔 끼운다.
+# 어느 단계든 실패하면 바꾼 것을 되돌리고 그대로 Debian 으로 부팅을 계속한다.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+. /scripts/functions
+
+grep -qw "unoq.steamos=1" /proc/cmdline || exit 0
+
+HOMEUUID=66f6d9a8-6ce3-46f6-b679-a1a1d991ba19     # mmcblk0p69 (userdata, Debian 의 /home/arduino)
+for x in $(cat /proc/cmdline); do
+  case "$x" in unoq.homeuuid=*) HOMEUUID=${x#unoq.homeuuid=} ;; esac
+done
+U=/run/unoq
+mkdir -p /run/initramfs $U/homepart $U/lower $U/newroot
+LOG=/run/initramfs/unoq-steamos.log
+log() { echo "unoq-steamos: $*" >> $LOG; echo "unoq-steamos: $*" > /dev/kmsg 2>/dev/null; }
+
+R=$U/newroot
+KV=$(uname -r)
+LOOP=""
+STAGE=0      # 1=home, 2=loop, 3=lower, 4=overlay, 5=binds, 6=debian moved, 7=homepart moved
+cleanup() {
+  [ $STAGE -ge 7 ] && mount -o move $R/mnt/homepart $U/homepart 2>/dev/null
+  [ $STAGE -ge 6 ] && mount -o move $R/mnt/debian "${rootmnt}" 2>/dev/null
+  if [ $STAGE -ge 5 ]; then
+    umount $R/home 2>/dev/null; umount $R/usr/lib/firmware 2>/dev/null; umount "$R/usr/lib/modules/$KV" 2>/dev/null
+  fi
+  [ $STAGE -ge 4 ] && umount $R 2>/dev/null
+  [ $STAGE -ge 3 ] && umount $U/lower 2>/dev/null
+  [ $STAGE -ge 2 ] && [ -n "$LOOP" ] && losetup -d "$LOOP" 2>/dev/null
+  [ $STAGE -ge 1 ] && umount $U/homepart 2>/dev/null
+}
+fail() { log "실패($STAGE): $* -> 되돌리고 Debian 으로 계속 부팅"; cleanup; exit 0; }
+
+log "시작 (kernel $KV, home UUID $HOMEUUID)"
+modprobe btrfs 2>/dev/null; modprobe overlay 2>/dev/null
+
+DEV=/dev/disk/by-uuid/$HOMEUUID
+i=0; while [ ! -b "$DEV" ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done
+[ -b "$DEV" ] || fail "home 파티션 장치 없음"
+mount -t ext4 -o rw,noatime "$DEV" $U/homepart || fail "home 파티션 마운트"; STAGE=1
+
+IMG=$U/homepart/unoq-steam/steamos/rootfs.img
+N=$U/homepart/unoq-steam/native
+[ -f "$IMG" ] || fail "이미지 없음: $IMG"
+[ -d "$N/upper" ] && [ -d "$N/work" ] || fail "native upper/work 없음 (native_prepare.sh 를 먼저 실행)"
+
+LOOP=$(losetup -f 2>/dev/null) || fail "빈 loop 장치 없음"
+losetup -r "$LOOP" "$IMG" || fail "losetup"; STAGE=2
+mount -t btrfs -o ro,noatime "$LOOP" $U/lower || fail "이미지(btrfs) 마운트"; STAGE=3
+mount -t overlay overlay -o "lowerdir=$U/lower,upperdir=$N/upper,workdir=$N/work" $R || fail "overlay 마운트"; STAGE=4
+
+[ -x $R/usr/lib/systemd/systemd ] || fail "새 루트에 systemd 없음"
+mkdir -p "$R/mnt/debian" "$R/mnt/homepart" "$R/usr/lib/modules/$KV" || fail "마운트 지점 만들기"
+# Debian 커널 모듈·펌웨어(이 보드용)와 Steam 홈(컨테이너와 같은 데이터)을 연결
+mount -o bind "${rootmnt}/usr/lib/modules/$KV" "$R/usr/lib/modules/$KV" || fail "모듈 연결"; STAGE=5
+mount -o bind "${rootmnt}/usr/lib/firmware" "$R/usr/lib/firmware" || fail "펌웨어 연결"
+mount -o bind "$U/homepart/unoq-steam/steamos/state/home" "$R/home" || fail "home 연결"
+
+# 마지막에 옮기기: Debian 루트(읽기 전용)는 /mnt/debian, home 파티션은 /mnt/homepart 로
+mount -o move "${rootmnt}" "$R/mnt/debian" || fail "Debian 루트 이동"; STAGE=6
+mount -o move $U/homepart "$R/mnt/homepart" || fail "home 파티션 이동"; STAGE=7
+mount -o move $R "${rootmnt}" || fail "새 루트로 교체"
+log "완료: ${rootmnt} = SteamOS(이미지+overlay), init 은 커널 인자 init= 로 지정"
+exit 0

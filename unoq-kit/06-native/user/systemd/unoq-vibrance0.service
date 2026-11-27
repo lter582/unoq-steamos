@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep gamescope SDR gamut wideness (Steam Color Vibrance) at 0 (UNO Q)
+After=unoq-steam.service
+PartOf=unoq-steam.service
+
+[Service]
+ExecStart=%h/unoq-vibrance0.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=unoq-steam.service

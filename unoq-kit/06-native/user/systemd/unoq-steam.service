@@ -1,0 +1,15 @@
+[Unit]
+Description=Steam game mode in gamescope (SDL on Xorg :0, UNO Q native)
+[Service]
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=%h/.Xauthority
+Environment=UNOQ_MANGOAPP=1
+# 부팅 직후엔 X(unoq-xorg)가 아직 없을 수 있어 최대 90초 기다림
+ExecStartPre=/bin/sh -c "for i in $(seq 1 90); do /usr/bin/xrandr >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1"
+# 모니터가 있으면 1280x720 으로 켜고, 없으면 가상 화면 1280x720 (unoq-display.sh)
+ExecStartPre=%h/unoq-display.sh
+ExecStart=%h/unoq-session-desktop.sh
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=default.target
